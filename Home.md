@@ -1,4 +1,4 @@
-This fork of [babel](https://github.com/babel/babel), generates a more optimal output for today's browsers.
+This fork of [babel](https://github.com/babel/babel) generates a more optimal output for today's browsers and is specialised for the µ micro-framework.
 
 **Default Parameters**
 

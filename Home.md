@@ -184,3 +184,28 @@ for (var prop in obj) {
 ```
 
 And since all the browsers we care about support `Object.keys()`, it made sense to take advantage of `for...in` loops as a way to loop over Arrays without having to constantly check if it's an Array on every iteration, like we do with `for...of` loops.
+
+**Array Comprehensions**
+
+Thanks to the non-standard, `for...in` loops, we can now do much faster comprehensions over Array values. For example, the following:
+
+```js
+var cities = [for (user in users) if (user.isActive()) user.city];
+```
+
+Gets transpiled into:
+
+```js
+var cities = (function () {
+  var _cities = [];
+  for (var _i = 0; _i < users.length; _i++) {
+    var user = users[_i];
+    if (user.isActive()) {
+      _cities.push(user.city);
+    }
+  }
+  return _cities;
+})();
+```
+
+Note: `var` declarations automatically get injected into both `for...in` and `for...of` array and generator comprehensions, but not in loops.

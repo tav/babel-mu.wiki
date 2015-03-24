@@ -140,7 +140,8 @@ for (var user, _isArray = Array.isArray(users), _i = 0, _j, _iterator = !_isArra
     user = _j.value;
   }
   display(user.name);
-}```
+}
+```
 
 This fast-paths Array values in `for...of` loops like in `--loose` mode, drops support for calling any generator `return` values, and tries to minimise unnecessary assignments during variable declarations.
 

@@ -10,7 +10,7 @@ function foo(a=2, b=3) {
 }
 ```
 
-The upstream version generates output which touches on the expensive `arguments` object:
+The upstream version generates output which uses the expensive `arguments` object:
 
 ```js
 function foo() {
@@ -20,7 +20,7 @@ function foo() {
 }
 ```
 
-Whilst this is in line with the ES6 spec, the value it provides by making the arity returned by `foo.length` consistent, is not something that's commonly used. Instead, we generate the following more performant output:
+Whilst this is in line with the ES6 spec, the value it provides by making `foo.length` consistent is not something that's commonly used. Instead, we generate this more performant output:
 
 ```js
 function foo(a, b) {
@@ -79,7 +79,7 @@ var _interopRequire = function (obj) { return obj && obj.__esModule ? obj["defau
 var foo = _interopRequire(require("foo"));
 ```
 
-We instead generate the following — without the `__esModule` check:
+We instead generate the following without the `__esModule` check:
 
 ```js
 var foo = require("foo")["default"];
@@ -130,7 +130,7 @@ Not only does this mean we can't use `for...of` loops on Arrays in older browser
 We instead generate the following:
 
 ```js
-for (var user, _isArray = Array.isArray(users), _i = 0, _j, _iterator = _isArray && users[Symbol.iterator]();;) {
+for (var user, _isArray = Array.isArray(users), _i = 0, _j, _iterator = !_isArray && users[Symbol.iterator]();;) {
   if (_isArray) {
     if (_i >= users.length) break;
     user = users[_i++];
@@ -140,8 +140,7 @@ for (var user, _isArray = Array.isArray(users), _i = 0, _j, _iterator = _isArray
     user = _j.value;
   }
   display(user.name);
-}
-```
+}```
 
 This fast-paths Array values in `for...of` loops like in `--loose` mode, drops support for calling any generator `return` values, and tries to minimise unnecessary assignments during variable declarations.
 

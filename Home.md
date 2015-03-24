@@ -209,3 +209,33 @@ var cities = (function () {
 ```
 
 Note: `var` declarations automatically get injected into both `for...in` and `for...of` array and generator comprehensions, but not in loops.
+
+**JSX**
+
+Like React, we support the JSX syntax, e.g.
+
+```js
+var Item = mu.View({
+  render() {
+    return <div class="item">{this.text}</div>;
+  }
+});
+```
+
+Gets translated into:
+
+```js
+var Item = mu.View({
+  _name: "Item",
+  render: function render() {
+    return mu.Tag("div", {className: "item"}, this.text);
+  }
+});
+```
+
+Minor differences to React are:
+
+* The `_name` property gets auto-assigned in place of the longer `displayName`.
+* String elements like `"div"` are instantiated using `mu.Tag`.
+* Non-string elements like `Item` are instantiated using `mu.Elem`.
+* Any use of literal `class` attributes in JSX get translated to `className` automatically.

@@ -145,6 +145,42 @@ for (var user, _isArray = Array.isArray(users), _i = 0, _j, _iterator = !_isArra
 
 This fast-paths Array values in `for...of` loops like in `--loose` mode, drops support for calling any generator `return` values, and tries to minimise unnecessary assignments during variable declarations.
 
-**Array Comprehensions**
+**For...In Loops**
 
-In a complete break with standards, we overload the `for (x in y)` syntax.
+In a complete break with standards, we desugar `for...in` loops to loop over Array values. That is, we transform loops like:
+
+```js
+for (var user in users) {
+  display(user.name);
+}
+```
+
+Into:
+
+```js
+for (var _i = 0; _i < users.length; _i++) {
+  var user = users[_i];
+  display(user.name);
+}
+```
+
+The reasoning for this is that standard `for...in` loops were primarily used to find all the enumerable properties found directly on an object. Not only is `Object.keys()` a significantly faster way of finding that out, but it's also a lot shorter. Compare:
+
+```js
+var props = Object.keys(obj);
+```
+
+Versus:
+
+```js
+var hasProp = {}.hasOwnProperty,
+    props = [];
+
+for (var prop in obj) {
+  if (!hasProp.call(obj, prop))
+    continue;
+  props.push(prop);
+}
+```
+
+And since all the browsers we care about support `Object.keys()`, it made sense to take advantage of `for...in` loops as a way to loop over Arrays without having to constantly check if it's an Array on every iteration, like we do with `for...of` loops.
